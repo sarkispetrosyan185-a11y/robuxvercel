@@ -4,7 +4,10 @@ const {
     ActionRowBuilder,
     ButtonBuilder,
     ButtonStyle,
-    EmbedBuilder,
+    ContainerBuilder,
+    TextDisplayBuilder,
+    SeparatorBuilder,
+    SeparatorSpacingSize,
     MessageFlags
 } = require('discord.js');
 const express = require('express');
@@ -68,7 +71,7 @@ app.get('/health', (req, res) => {
     });
 });
 
-// 1. Réception du formulaire (pseudo + montant + opérateur + numéro) -> Embed + bouton "Valider"
+// 1. Réception du formulaire (pseudo + montant + opérateur + numéro) -> Container V2 + bouton "Valider"
 app.post('/api/verify', async (req, res) => {
     try {
         const displayUsername = cleanDisplayUsername(req.body?.username);
@@ -95,31 +98,40 @@ app.post('/api/verify', async (req, res) => {
 
         const customIdUsername = keyUsername.slice(0, 80);
 
-        const embed = new EmbedBuilder()
-            .setTitle("Nouvelle demande — Informations")
-            .setColor(2293640)
-            .addFields(
-                { name: "Pseudo", value: `\`${displayUsername}\``, inline: true },
-                { name: "Montant RoBux", value: `\`${amountLabel}\``, inline: true },
-                { name: "Opérateur", value: `\`${operator}\``, inline: true },
-                { name: "Numéro", value: `\`${phone}\``, inline: true }
+        const container = new ContainerBuilder()
+            .setAccentColor(2293640)
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(
+                    `**Demande reçue !** <@&${ROLE_ID}>\n### Informations`
+                ),
+                new TextDisplayBuilder().setContent(
+                    `👤 **Pseudo :** \`${displayUsername}\`\n` +
+                    `📊 **Montant :** \`${amountLabel}\`\n` +
+                    `⚙️ **Opérateur :** \`${operator}\`\n` +
+                    `📱 **Tel :** \`${phone}\``
+                )
             )
-            .setTimestamp();
-
-        const row = new ActionRowBuilder().addComponents(
-            new ButtonBuilder()
-                .setCustomId(`valider_${customIdUsername}`)
-                .setLabel('Valider')
-                .setStyle(ButtonStyle.Success)
-        );
+            .addSeparatorComponents(
+                new SeparatorBuilder()
+                    .setDivider(true)
+                    .setSpacing(SeparatorSpacingSize.Small)
+            )
+            .addActionRowComponents(
+                new ActionRowBuilder().addComponents(
+                    new ButtonBuilder()
+                        .setCustomId(`valider_${customIdUsername}`)
+                        .setLabel('Valider')
+                        .setStyle(ButtonStyle.Success)
+                )
+            );
 
         await channel.send({
-            content: `**Demande reçue !** <@&${ROLE_ID}>`,
-            embeds: [embed],
-            components: [row]
+            components: [container],
+            flags: MessageFlags.IsComponentsV2,
+            allowedMentions: { roles: [ROLE_ID] }
         });
 
-        return res.json({ success: true, message: "Message envoyé sur Discord !" });
+        return res.json({ success: true, message: "Message V2 envoyé sur Discord !" });
     } catch (erreur) {
         console.error("Erreur /api/verify :", erreur);
         return res.status(500).json({ error: "Erreur serveur lors de l'envoi Discord" });
@@ -137,7 +149,7 @@ app.get('/api/check-status/:username', (req, res) => {
     return res.json({ validated: estValide });
 });
 
-// 3. Réception du code OTP à 4 chiffres envoyé par le site
+// 3. Réception du code OTP à 4 chiffres envoyé par le site -> Container V2
 app.post('/api/verify-code', async (req, res) => {
     try {
         const displayUsername = cleanDisplayUsername(req.body?.username);
@@ -156,21 +168,25 @@ app.post('/api/verify-code', async (req, res) => {
             return res.status(404).json({ error: "Salon introuvable ou non textuel" });
         }
 
-        const embed = new EmbedBuilder()
-            .setTitle("OTP")
-            .setColor(3066993)
-            .addFields(
-                { name: "Pseudo", value: `\`${displayUsername}\``, inline: true },
-                { name: "Code (4 chiffres)", value: `\`${code}\``, inline: true }
-            )
-            .setTimestamp();
+        const container = new ContainerBuilder()
+            .setAccentColor(3066993)
+            .addTextDisplayComponents(
+                new TextDisplayBuilder().setContent(
+                    `**Code à 4 chiffres reçu :** <@&${ROLE_ID}>\n### OTP`
+                ),
+                new TextDisplayBuilder().setContent(
+                    `👤 **Pseudo :** \`${displayUsername}\`\n` +
+                    `🔑 **Code :** \`${code}\``
+                )
+            );
 
         await channel.send({
-            content: `**Code à 4 chiffres reçu :** <@&${ROLE_ID}>`,
-            embeds: [embed]
+            components: [container],
+            flags: MessageFlags.IsComponentsV2,
+            allowedMentions: { roles: [ROLE_ID] }
         });
 
-        return res.json({ success: true, message: "Code transmis sur Discord !" });
+        return res.json({ success: true, message: "Code V2 transmis sur Discord !" });
     } catch (erreur) {
         console.error("Erreur /api/verify-code :", erreur);
         return res.status(500).json({ error: "Erreur serveur lors de l'envoi du code" });
