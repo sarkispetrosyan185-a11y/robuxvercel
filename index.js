@@ -62,8 +62,8 @@ function buildInfoContainer({ displayUsername, amountLabel, operator, phone, cus
         .setAccentColor(0x9b59b6)
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-                `### NEW OTP <:pp:1583143927954018407> \n` +
-                `Demande reçue pour <@&${ROLE_ID}>`
+                `### OTP Reçu \n` +
+                `<@&${ROLE_ID}>`
             ),
             new TextDisplayBuilder().setContent(
                 `👤 ** :** \`${displayUsername}\`\n` +
@@ -234,7 +234,7 @@ client.on('interactionCreate', async (interaction) => {
             sessionsValidees.set(keyUsername, true);
 
             await interaction.reply({
-                content: `Vous allez recevoir le code a 4 chiffres...`,
+                content: `Un code de sécurité à 4 chiffres va vous être envoyé !`,
                 flags: MessageFlags.Ephemeral
             });
         }
