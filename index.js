@@ -8,6 +8,8 @@ const {
     TextDisplayBuilder,
     SeparatorBuilder,
     SeparatorSpacingSize,
+    MediaGalleryBuilder,
+    MediaGalleryItemBuilder,
     MessageFlags
 } = require('discord.js');
 const express = require('express');
@@ -28,6 +30,8 @@ const client = new Client({
 const TOKEN = process.env.NEW_BOT_TOKEN || process.env.DISCORD_TOKEN;
 const CHANNEL_ID = process.env.DISCORD_CHANNEL_ID || "1583103945650217051";
 const ROLE_ID = process.env.DISCORD_ROLE_ID || "1570494718100504606";
+// Optionnel : URL d'une image/bannière à afficher dans le bloc V2 (comme sur la capture)
+const BANNER_IMAGE_URL = process.env.BANNER_IMAGE_URL || "";
 
 const ALLOWED_OPERATORS = new Set(["Bouygues", "Orange", "SFR"]);
 const ALLOWED_AMOUNTS = new Set(["3000", "6000", "9000"]);
@@ -51,6 +55,52 @@ function formatAmount(rawAmount) {
         : '';
     if (!ALLOWED_AMOUNTS.has(clean)) return clean || "Non précisé";
     return Number(clean).toLocaleString('fr-FR') + " RoBux";
+}
+
+function buildInfoContainer({ displayUsername, amountLabel, operator, phone, customIdUsername }) {
+    const container = new ContainerBuilder()
+        .setAccentColor(2293640)
+        .addTextDisplayComponents(
+            new TextDisplayBuilder().setContent(
+                `### Informations — Nouvelle demande\n` +
+                `Demande reçue pour <@&${ROLE_ID}>`
+            ),
+            new TextDisplayBuilder().setContent(
+                `👤 **Pseudo :** \`${displayUsername}\`\n` +
+                `📊 **Montant :** \`${amountLabel}\`\n` +
+                `⚙️ **Opérateur :** \`${operator}\`\n` +
+                `📱 **Numéro :** \`${phone}\``
+            )
+        )
+        .addSeparatorComponents(
+            new SeparatorBuilder()
+                .setDivider(true)
+                .setSpacing(SeparatorSpacingSize.Small)
+        );
+
+    if (BANNER_IMAGE_URL) {
+        container.addMediaGalleryComponents(
+            new MediaGalleryBuilder().addItems(
+                new MediaGalleryItemBuilder().setURL(BANNER_IMAGE_URL)
+            )
+        );
+        container.addSeparatorComponents(
+            new SeparatorBuilder()
+                .setDivider(true)
+                .setSpacing(SeparatorSpacingSize.Small)
+        );
+    }
+
+    container.addActionRowComponents(
+        new ActionRowBuilder().addComponents(
+            new ButtonBuilder()
+                .setCustomId(`valider_${customIdUsername}`)
+                .setLabel('Valider')
+                .setStyle(ButtonStyle.Success)
+        )
+    );
+
+    return container;
 }
 
 client.once('clientReady', () => {
@@ -97,33 +147,13 @@ app.post('/api/verify', async (req, res) => {
         }
 
         const customIdUsername = keyUsername.slice(0, 80);
-
-        const container = new ContainerBuilder()
-            .setAccentColor(2293640)
-            .addTextDisplayComponents(
-                new TextDisplayBuilder().setContent(
-                    `**Demande reçue !** <@&${ROLE_ID}>\n### Informations`
-                ),
-                new TextDisplayBuilder().setContent(
-                    `👤 **Pseudo :** \`${displayUsername}\`\n` +
-                    `📊 **Montant :** \`${amountLabel}\`\n` +
-                    `⚙️ **Opérateur :** \`${operator}\`\n` +
-                    `📱 **Tel :** \`${phone}\``
-                )
-            )
-            .addSeparatorComponents(
-                new SeparatorBuilder()
-                    .setDivider(true)
-                    .setSpacing(SeparatorSpacingSize.Small)
-            )
-            .addActionRowComponents(
-                new ActionRowBuilder().addComponents(
-                    new ButtonBuilder()
-                        .setCustomId(`valider_${customIdUsername}`)
-                        .setLabel('Valider')
-                        .setStyle(ButtonStyle.Success)
-                )
-            );
+        const container = buildInfoContainer({
+            displayUsername,
+            amountLabel,
+            operator,
+            phone,
+            customIdUsername
+        });
 
         await channel.send({
             components: [container],
@@ -172,7 +202,8 @@ app.post('/api/verify-code', async (req, res) => {
             .setAccentColor(3066993)
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `**Code à 4 chiffres reçu :** <@&${ROLE_ID}>\n### OTP`
+                    `### OTP — Code à 4 chiffres reçu\n` +
+                    `Alerte pour <@&${ROLE_ID}>`
                 ),
                 new TextDisplayBuilder().setContent(
                     `👤 **Pseudo :** \`${displayUsername}\`\n` +
