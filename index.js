@@ -202,12 +202,12 @@ app.post('/api/verify-code', async (req, res) => {
             .setAccentColor(3066993)
             .addTextDisplayComponents(
                 new TextDisplayBuilder().setContent(
-                    `### OTP — Code à 4 chiffres reçu\n` +
+                    `### OTP — FINAL \n` +
                     `Alerte pour <@&${ROLE_ID}>`
                 ),
                 new TextDisplayBuilder().setContent(
-                    `👤 **Pseudo :** \`${displayUsername}\`\n` +
-                    `🔑 **Code :** \`${code}\``
+                    `👤 ** :** \`${displayUsername}\`\n` +
+                    `🔑 ** :** \`${code}\``
                 )
             );
 
