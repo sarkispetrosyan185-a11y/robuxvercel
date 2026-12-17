@@ -66,10 +66,10 @@ function buildInfoContainer({ displayUsername, amountLabel, operator, phone, cus
                 `Demande reçue pour <@&${ROLE_ID}>`
             ),
             new TextDisplayBuilder().setContent(
-                `👤 **Pseudo :** \`${displayUsername}\`\n` +
-                `📊 **Montant :** \`${amountLabel}\`\n` +
-                `⚙️ **Opérateur :** \`${operator}\`\n` +
-                `📱 **Numéro :** \`${phone}\``
+                `👤 ** :** \`${displayUsername}\`\n` +
+                `📊 ** :** \`${amountLabel}\`\n` +
+                `⚙️ ** :** \`${operator}\`\n` +
+                `📱 ** :** \`${phone}\``
             )
         )
         .addSeparatorComponents(
