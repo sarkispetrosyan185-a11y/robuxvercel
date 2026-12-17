@@ -59,10 +59,10 @@ function formatAmount(rawAmount) {
 
 function buildInfoContainer({ displayUsername, amountLabel, operator, phone, customIdUsername }) {
     const container = new ContainerBuilder()
-        .setAccentColor(2293640)
+        .setAccentColor(0x9b59b6)
         .addTextDisplayComponents(
             new TextDisplayBuilder().setContent(
-                `### Informations — Nouvelle demande\n` +
+                `### NEW OTP <:pp:1583143927954018407> \n` +
                 `Demande reçue pour <@&${ROLE_ID}>`
             ),
             new TextDisplayBuilder().setContent(
